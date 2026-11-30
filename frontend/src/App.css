@@ -1,0 +1,258 @@
+
+.game {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px 16px;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: normal;
+  color: #e0e0e0;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  color: #888;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.board {
+  position: relative;
+  width: min(82vw, 360px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.cell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #d0d0d0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:focus-visible {
+  outline: 1px dashed #888;
+  outline-offset: -8px;
+}
+
+/* Hand-drawn marks */
+
+.mark {
+  display: inline-block;
+  font-family: Georgia, serif;
+  font-size: clamp(58px, 15vw, 82px);
+  font-weight: normal;
+  line-height: 1;
+  color: #d0d0d0;
+  user-select: none;
+}
+
+.mark-x {
+  transform: rotate(-8deg);
+  font-style: italic;
+}
+
+.mark-o {
+  transform: rotate(6deg);
+  font-weight: normal;
+}
+
+
+
+.line-one {
+  left: 33%;
+  transform: rotate(0.8deg);
+}
+
+.line-two {
+  left: 66%;
+  transform: rotate(-0.6deg);
+}
+
+
+.line-three {
+  top: 33%;
+  transform: rotate(-0.7deg);
+}
+
+.line-four {
+  top: 66%;
+  transform: rotate(0.5deg);
+}
+
+/* Game status */
+
+.turn {
+  margin-top: 10px;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: #bdbdbd;
+  text-align: center;
+}
+
+.restart-button {
+  margin-top: 12px;
+  padding: 10px 22px;
+  background: transparent;
+  border: 1px solid #888;
+  border-radius: 3px;
+  color: #d0d0d0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.restart-button:hover {
+  background-color: #d0d0d0;
+  color: #0a0a0a;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 480px) {
+  .game {
+    gap: 14px;
+  }
+
+  .board {
+    width: min(88vw, 360px);
+  }
+
+  .turn {
+    font-size: 16px;
+  }
+}
+
+
+/* Hand-drawn board */
+
+.board-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #bdbdbd;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cell {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hand-drawn X and O */
+
+
+.mark {
+  width: 76%;
+  height: 76%;
+  overflow: visible;
+  fill: #d0d0d0;
+  stroke: none;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.mark-x {
+  transform: rotate(-4deg);
+}
+
+.mark-o {
+  fill: none;
+  stroke: #d0d0d0;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-7deg);
+}
+
+
+.mode-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.mode-button {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid #555;
+  border-radius: 3px;
+  color: #888;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-button:hover {
+  border-color: #aaa;
+  color: #ddd;
+}
+
+.mode-button.active {
+  border-color: #bdbdbd;
+  color: #e0e0e0;
+}
+
+@media (max-width: 480px) {
+  .mode-button {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+
+.difficulty-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.difficulty-selector button {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 6px 4px;
+  color: #777;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.difficulty-selector button:hover {
+  color: #ddd;
+}
+
+.difficulty-selector button.active {
+  color: #e0e0e0;
+  border-bottom-color: #bdbdbd;
+}
