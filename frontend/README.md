@@ -1,16 +1,46 @@
-# React + Vite
+Tic-Tac-Toe
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A simple and interactive Tic-Tac-Toe game built with React.
 
-Currently, two official plugins are available:
+The project features a minimalist design inspired by handwritten pencil and pen drawings, with a dark background and light gray lines.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<img width="513" height="635" alt="image" src="https://github.com/user-attachments/assets/281dbb9d-7466-478e-b761-3678231bd650" />
 
-## React Compiler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Live Demo
 
-## Expanding the ESLint configuration
+https://tic-tac-toe-ial9.onrender.com/
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Features
+
+- Play against another player on the same screen
+- Play against the computer
+- Multiple difficulty levels: Easy and Medium
+- Computer opponent powered by the Minimax algorithm
+- Responsive and minimalist interface
+- Hand-drawn style game board
+- Restart the game and play again
+
+Technologies
+
+- React
+- JavaScript
+- CSS
+- Git and GitHub
+
+What I Learned
+
+This project helped me practice:
+
+- Building interactive user interfaces with React
+- Managing component state
+- Implementing game logic and win conditions
+- Creating an AI opponent using the Minimax algorithm
+- Handling different game modes and difficulty levels
+- Deploying a React application
+
+Author
+
+Lucas Warmling Jasper
+
+https://github.com/warmlingjasper-cpu
