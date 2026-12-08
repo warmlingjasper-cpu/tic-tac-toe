@@ -2,6 +2,7 @@
 import './App.css';
 import { useState, useEffect } from 'react';
 import './App.css';
+import { socket } from './socket';
 
 function App() {
   const [board, setBoard] = useState(Array(9).fill(null));
@@ -10,6 +11,11 @@ function App() {
   const [isDraw, setIsDraw] = useState(false);
   const [gameMode, setGameMode] = useState('computer');
   const [difficulty, setDifficulty] = useState('medium');
+  const [roomCode, setRoomCode] = useState('');
+  const [roomInput, setRoomInput] = useState('');
+  const [playerSymbol, setPlayerSymbol] = useState(null);
+  const [roomMessage, setRoomMessage] = useState('');
+  const [roomReady, setRoomReady] = useState(false);
   const winningCombinations = [
     [0, 1, 2],
     [3, 4, 5],
@@ -137,6 +143,71 @@ function App() {
     return findBestMove(currentBoard);
   }
 
+
+  useEffect(() => {
+    function handleRoomCreated(data) {
+      setRoomCode(data.roomCode);
+      setPlayerSymbol(data.playerSymbol);
+      setGameMode('online');
+      setRoomReady(false);
+      setRoomMessage('Waiting for another player...');
+      handleRestart();
+    }
+
+    function handleRoomJoined(data) {
+      setRoomCode(data.roomCode);
+      setPlayerSymbol(data.playerSymbol);
+      setGameMode('online');
+      setRoomMessage('Joined room. Waiting for game...');
+      handleRestart();
+    }
+
+    function handlePlayerJoined(data) {
+      setRoomReady(data.players === 2);
+
+      setBoard(data.board);
+      setCurrentPlayer(data.currentPlayer);
+      setWinner(data.winner);
+      setIsDraw(data.isDraw);
+
+      setRoomMessage('Both players are connected. Let the game begin!');
+    }
+
+    function handleRoomError(message) {
+      setRoomMessage(message);
+    }
+
+    function handleOpponentDisconnected() {
+      socket.emit('leaveRoom');
+
+      setRoomReady(false);
+      setRoomCode('');
+      setPlayerSymbol(null);
+      setBoard(Array(9).fill(null));
+      setCurrentPlayer('X');
+      setWinner(null);
+      setIsDraw(false);
+
+      setRoomMessage('Your opponent left the room.');
+    }
+
+    socket.on('roomCreated', handleRoomCreated);
+    socket.on('roomJoined', handleRoomJoined);
+    socket.on('playerJoined', handlePlayerJoined);
+    socket.on('roomError', handleRoomError);
+    socket.on('opponentDisconnected', handleOpponentDisconnected);
+    socket.on('gameUpdated', handleGameUpdated);
+
+    return () => {
+      socket.off('roomCreated', handleRoomCreated);
+      socket.off('roomJoined', handleRoomJoined);
+      socket.off('playerJoined', handlePlayerJoined);
+      socket.off('roomError', handleRoomError);
+      socket.off('opponentDisconnected', handleOpponentDisconnected);
+      socket.off('gameUpdated', handleGameUpdated);
+    };
+  }, []);
+
   useEffect(() => {
     if (
       gameMode !== 'computer' ||
@@ -181,9 +252,64 @@ function App() {
     return () => clearTimeout(timer);
   }, [board, currentPlayer, winner, isDraw, gameMode, difficulty]);
 
+  function handleGameUpdated(data) {
+    setBoard(data.board);
+    setCurrentPlayer(data.currentPlayer);
+    setWinner(data.winner);
+    setIsDraw(data.isDraw);
+  }
 
+  function handleCreateRoom() {
+    setRoomMessage('Creating room...');
+    socket.connect();
+    socket.emit('createRoom');
+  }
+
+  function handleJoinRoom() {
+    const code = roomInput.trim().toUpperCase();
+
+    if (!code) {
+      setRoomMessage('Please enter a room code.');
+      return;
+    }
+
+    setRoomMessage('Joining room...');
+    socket.connect();
+    socket.emit('joinRoom', code);
+  }
+
+  function handleLeaveRoom() {
+    socket.emit('leaveRoom');
+
+    setRoomCode('');
+    setPlayerSymbol(null);
+    setRoomReady(false);
+    setBoard(Array(9).fill(null));
+    setCurrentPlayer('X');
+    setWinner(null);
+    setIsDraw(false);
+
+    setRoomMessage('You left the room.');
+  }
 
   function handleCellClick(index) {
+
+    if (gameMode === 'online') {
+      if (
+        !roomReady ||
+        !playerSymbol ||
+        currentPlayer !== playerSymbol ||
+        board[index] !== null ||
+        winner ||
+        isDraw
+      ) {
+        return;
+      }
+
+      socket.emit('makeMove', index);
+      return;
+    }
+
     if (
       board[index] !== null ||
       winner ||
@@ -220,6 +346,14 @@ function App() {
 
 
   function handleRestart() {
+    if (gameMode === 'online') {
+      if (roomReady) {
+        socket.emit('restartGame');
+      }
+
+      return;
+    }
+
     setBoard(Array(9).fill(null));
     setCurrentPlayer('X');
     setWinner(null);
@@ -256,32 +390,96 @@ function App() {
         >
           2 Players
         </button>
+
+        <button
+          className={`mode-button ${gameMode === 'online' ? 'active' : ''}`}
+          onClick={() => handleModeChange('online')}
+        >
+          Online Multiplayer
+        </button>
+
       </div>
+
+      {gameMode === 'online' && (
+        <div className="online-menu">
+          <button
+            className="mode-button"
+            onClick={handleCreateRoom}
+          >
+            Create Room
+          </button>
+
+          <div className="join-room">
+            <input
+              type="text"
+              placeholder="Enter room code"
+              value={roomInput}
+              onChange={(event) => setRoomInput(event.target.value)}
+              maxLength={6}
+            />
+
+            <button
+              className="mode-button"
+              onClick={handleJoinRoom}
+            >
+              Join Room
+            </button>
+          </div>
+
+          {roomCode && (
+            <div className="room-code">
+              <p>
+                Room Code: <strong>{roomCode}</strong>
+              </p>
+
+              <button
+                className="mode-button"
+                onClick={() => {
+                  navigator.clipboard.writeText(roomCode);
+                  setRoomMessage('Room code copied!');
+                }}
+              >
+                Copy Code
+              </button>
+              <button
+                className="mode-button"
+                onClick={handleLeaveRoom}
+              >
+                Leave Room
+              </button>
+            </div>
+          )}
+
+          {roomMessage && (
+            <p className="room-message">{roomMessage}</p>
+          )}
+        </div>
+      )}
 
       {gameMode === 'computer' && (
-      <div className="difficulty-selector">
-        <button
-          className={difficulty === 'easy' ? 'active' : ''}
-          onClick={() => setDifficulty('easy')}
-        >
-          Easy
-        </button>
+        <div className="difficulty-selector">
+          <button
+            className={difficulty === 'easy' ? 'active' : ''}
+            onClick={() => setDifficulty('easy')}
+          >
+            Easy
+          </button>
 
-        <button
-          className={difficulty === 'medium' ? 'active' : ''}
-          onClick={() => setDifficulty('medium')}
-        >
-          Medium
-        </button>
+          <button
+            className={difficulty === 'medium' ? 'active' : ''}
+            onClick={() => setDifficulty('medium')}
+          >
+            Medium
+          </button>
 
-        <button
-          className={difficulty === 'hard' ? 'active' : ''}
-          onClick={() => setDifficulty('hard')}
-        >
-          Hard
-        </button>
-      </div>
-    )}
+          <button
+            className={difficulty === 'hard' ? 'active' : ''}
+            onClick={() => setDifficulty('hard')}
+          >
+            Hard
+          </button>
+        </div>
+      )}
 
       <div className="board">
         {Array.from({ length: 9 }).map((_, index) => (

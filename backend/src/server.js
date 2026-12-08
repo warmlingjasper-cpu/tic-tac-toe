@@ -7,16 +7,20 @@ import cors from 'cors';
 const app = express();
 const httpServer = createServer(app);
 
-app.use(cors({
-    origin: 'http://localhost:5173'
-}));
 
-const io = new Server(httpServer, {
-    cors: {
-        origin: 'http://localhost:5173',
-        methods: ['GET', 'POST']
-    }
-});
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
+app.use(cors({
+        origin: CLIENT_URL
+    }));
+
+    const io = new Server(httpServer, {
+        cors: {
+            origin: CLIENT_URL,
+            methods: ['GET', 'POST']
+        }
+    });
+
 
 const rooms = {};
 
@@ -277,6 +281,6 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3001;
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
 });
